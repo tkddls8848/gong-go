@@ -124,11 +124,16 @@
 
       <div class="results-header">
         <div class="results-title"><h2><span id="results-heading" tabindex="-1">조회 결과</span> <span id="result-summary"></span></h2><p class="subtitle" id="app-subtitle">로컬 CSV에 저장한 사전공고를 조회합니다.</p></div>
-        <!-- 받은 결과만 다시 정렬·거른다. 다시 내려받지 않으므로 검색 버튼을 누를 필요가 없다.
-             발주계획에는 마감일이 없어 감춘다(list-view.js). -->
+        <!-- 받은 결과만 다시 정렬·거른다. 다시 내려받지 않으므로 검색 버튼을 누를 필요가 없다(list-view.js).
+             모드마다 보이는 묶음이 다르다: 마감은 사전공고·본공고, 참가 조건은 본공고, 공고 연결은 발주계획. -->
         <div id="list-tools" class="list-tools">
-          <select id="sort-order" aria-label="정렬"><option value="published">게시일 최신순</option><option value="close">마감 임박순</option></select>
-          <select id="close-filter" aria-label="마감 필터"><option value="all">마감 전체</option><option value="open">마감 전만</option><option value="soon">3일 이내 마감</option></select>
+          <span id="deadline-tools" class="condition-tools">
+            <select id="sort-order" aria-label="정렬"><option value="published">게시일 최신순</option><option value="close">마감 임박순</option></select>
+            <select id="close-filter" aria-label="마감 필터"><option value="all">마감 전체</option><option value="open">마감 전만</option><option value="soon">3일 이내 마감</option></select>
+          </span>
+          <span id="plan-tools" class="condition-tools" hidden>
+            <select id="linked-filter" aria-label="공고 연결"><option value="all">공고 연결 전체</option><option value="yes">공고 게시됨</option><option value="no">공고 전</option></select>
+          </span>
           <!-- 본공고 참가 조건. 2026-12 전에 수집한 공고에는 조건 정보가 없어 이 필터를 걸면 빠진다(bid-conditions.js). -->
           <span id="condition-tools" class="condition-tools" hidden>
             <select id="amount-filter" aria-label="추정가격 구간"><option value="all">금액 전체</option><option value="lt1">1억 미만</option><option value="1to5">1억~5억</option><option value="5to20">5억~20억</option><option value="20to100">20억~100억</option><option value="ge100">100억 이상</option></select>

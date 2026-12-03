@@ -533,3 +533,7 @@ code { padding: 1px 4px; border-radius: 4px; background: var(--bg-field); }
 .condition-item dt { color: var(--muted); }
 .condition-item dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 700px) { .condition-item { grid-template-columns: 110px minmax(0, 1fr); } }
+/* 발주계획 → 본공고 연결. */
+.cond-badge.linked { border-color: var(--blue-line); color: var(--blue-text); }
+.linked-notice-btn { margin: 4px 6px 0 0; padding: 2px 8px; border: 1px solid var(--blue-line); border-radius: 4px; background: var(--blue-bg); color: var(--blue-text); font: inherit; font-size: 12px; cursor: pointer; }
+.linked-notice-btn:hover { border-color: var(--blue); }

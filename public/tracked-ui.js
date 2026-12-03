@@ -135,7 +135,7 @@
     function leave() {
       if (!active) return;
       active = false;
-      $("#tracked-view").hidden = true; $(".table-scroll").hidden = false; $(".pagination").hidden = false; $("#list-tools").hidden = model.viewMode === "plan";
+      $("#tracked-view").hidden = true; $(".table-scroll").hidden = false; $(".pagination").hidden = false; $("#list-tools").hidden = false;
       $("#tracked-toggle").setAttribute("aria-pressed", "false");
       $("#results-heading").textContent = "조회 결과";
       $("#result-summary").textContent = `${model.filtered.length}건`;

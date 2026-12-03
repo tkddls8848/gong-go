@@ -405,6 +405,23 @@ async function main() {
         await page.evaluate(() => loadIndex(false));
         assert.doesNotMatch(await page.locator("#data-count").innerText(), /ECR/);
         assert.equal(ecrReads, 0, "saved ECR results must never be requested");
+        // 발주계획 → 본공고 연결: 공고 연결 필터와 상세의 연계 공고번호 버튼.
+        await page.evaluate(() => {
+          setMode("plan");
+          model.filtered = [{ mode: "plan", announcementNumber: "R26DD-1", title: "차세대 서버 도입 계획", institution: "검증기관", publishedAt: "2026-09-02 10:00:00", orderMonth: "2026-09", linkedNotices: "MATCH-001", files: [] }, { mode: "plan", announcementNumber: "R26DD-2", title: "공고 전 계획", institution: "검증기관", publishedAt: "2026-09-03 10:00:00", orderMonth: "2026-11", linkedNotices: "", files: [] }];
+          renderRows(model.filtered);
+        });
+        assert.equal(await page.locator("#plan-tools").isVisible(), true);
+        assert.equal(await page.locator("#sort-order").isVisible(), false, "발주계획에는 마감 옵션이 없다");
+        await page.locator("#linked-filter").selectOption("yes");
+        assert.deepEqual(await page.locator("#results .title-link").allTextContents(), ["차세대 서버 도입 계획"]);
+        await page.locator("#linked-filter").selectOption("all");
+        await page.locator("#results .title-link").first().click();
+        await page.locator("[data-linked-notice='MATCH-001']").click();
+        await page.waitForFunction(() => model.viewMode === "bid" && document.querySelector("#status").textContent.includes("건이 조건에 맞습니다"));
+        assert.equal(await page.locator("#q").inputValue(), "MATCH-001");
+        assert.equal(await page.locator("#begin").inputValue(), "2026-09-02");
+        assert.match(await page.locator("#results").textContent(), /MATCH-001/);
         assert.deepEqual(errors, []);
         assert.deepEqual(unknown, []);
         console.log(`PASS ${viewport.width}x${viewport.height} ${timezoneId}: gzip CSV Worker + inline search, filters, KST date, entry, lock, upload, stop, resume, coverage; no page errors`);

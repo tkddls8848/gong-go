@@ -216,7 +216,8 @@ function setMode(key) {
   });
   $("#app-subtitle").textContent = MODE_SUBTITLES[key];
   $("#close-col").textContent = key === "plan" ? "\uBC1C\uC8FC\uC608\uC815" : "\uB9C8\uAC10\uC77C";
-  $("#list-tools").hidden = key === "plan";
+  $("#deadline-tools").hidden = key === "plan";
+  $("#plan-tools").hidden = key !== "plan";
   $("#condition-tools").hidden = key !== "bid";
 }
 function applyMode(key) { setMode(key); closeModal(); page = 1; applyFilters(); }
@@ -283,6 +284,16 @@ function scheduleSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(
 // 사전공고 CSV에는 기관 코드 컬럼이 없다. 코드만 지정된 행은 본공고에서만 매칭된다.
 // 실제 판정은 rows.js의 makeCriteria/accepts가 한다.
 function collectInstitutions() { return institutionList.filter((inst) => inst.name || inst.code); }
+// 발주계획 상세의 연계 공고번호 → 본공고에서 그 번호를 찾는다. 공고는 계획 게시 뒤에 나오므로 게시일부터 오늘까지 본다.
+function openLinkedNotice(number, plan) {
+  const from = dateFormat(plan?.publishedAt);
+  closeModal(); setMode("bid");
+  $("#q").value = number; $("#business-type").value = "";
+  $("#begin").value = /^\d{4}-\d{2}-\d{2}$/.test(from) ? from : GongDates.shiftDay(today(), -90);
+  $("#end").value = today();
+  page = 1; applyFilters();
+}
+$("#modal-file-list").addEventListener("click", (event) => { const button = event.target.closest("[data-linked-notice]"); if (button) openLinkedNotice(button.dataset.linkedNotice, model.currentRow); });
 $("#modal-close").onclick = closeModal; modal.onclick = (event) => { if (event.target === modal) closeModal(); }; document.onkeydown = modalKeydown; $("#download-all-btn").onclick = downloadAll;
 document.querySelectorAll(".modal-tab").forEach((button) => button.onclick = () => selectTab(button.dataset.tab));
 
@@ -323,10 +334,10 @@ function applyNlFilter(state) {
   if (!model.fileIndex.some((file) => modeOf(file) === model.viewMode && file.end >= $("#begin").value && file.begin <= $("#end").value)) notes.push(`${MODE_NAMES[model.viewMode]}에는 이 기간의 보유 데이터가 없습니다.`);
   setNl(false, [`해석: ${state.explain || "-"}`, ...notes].join(" · "), "done");
 }
-// \uBCF4\uAE30 \uC635\uC158(\uC815\uB82C\u00B7\uB9C8\uAC10 \uD544\uD130)\uC740 \uBC1B\uC740 \uACB0\uACFC(model.filtered)\uB97C \uBC14\uAFB8\uC9C0 \uC54A\uACE0 \uD654\uBA74\uC6A9 \uBAA9\uB85D(model.shown)\uB9CC \uB9CC\uB4E0\uB2E4.
-// \uBC1C\uC8FC\uACC4\uD68D\uC5D0\uB294 \uB9C8\uAC10\uC77C\uC774 \uC5C6\uC5B4 \uC635\uC158\uC744 \uC801\uC6A9\uD558\uC9C0 \uC54A\uB294\uB2E4. CSV \uB0B4\uBCF4\uB0B4\uAE30\uB294 \uD654\uBA74\uC5D0 \uBCF4\uC774\uB294 \uBAA9\uB85D\uC744 \uB530\uB978\uB2E4.
+// 보기 옵션(정렬·마감·참가 조건·공고 연결)은 받은 결과(model.filtered)를 바꾸지 않고 화면용 목록(model.shown)만 만든다.
+// 발주계획에는 마감일이 없어 공고 연결 필터만 건다. CSV 내보내기는 화면에 보이는 목록을 따른다.
 function renderRows(source) {
-  const rows = model.viewMode === "plan" ? source : listView.apply(source, { withConditions: model.viewMode === "bid" });
+  const rows = listView.apply(source, { withConditions: model.viewMode === "bid", plan: model.viewMode === "plan" });
   model.shown = rows;
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   page = Math.min(page, pages);
@@ -353,7 +364,7 @@ function ddayBadge(row) {
   return `<span class="dday-badge ${level}">${html(info.label)}</span>`;
 }
 // 보기 옵션 컨트롤과 list-view 옵션 이름의 대응. 참가 조건 넷은 본공고에서만 보인다(setMode).
-const LIST_CONTROLS = { sort: "#sort-order", closing: "#close-filter", amount: "#amount-filter", contract: "#contract-filter", award: "#award-filter", joint: "#joint-filter" };
+const LIST_CONTROLS = { sort: "#sort-order", closing: "#close-filter", amount: "#amount-filter", contract: "#contract-filter", award: "#award-filter", joint: "#joint-filter", linked: "#linked-filter" };
 function applyListOptions() { listView.set(Object.fromEntries(Object.entries(LIST_CONTROLS).map(([key, id]) => [key, $(id).value]))); page = 1; renderRows(model.filtered); }
 for (const [key, id] of Object.entries(LIST_CONTROLS)) { $(id).value = listView.get()[key]; $(id).onchange = applyListOptions; }
 // 빈 결과 안내에도 갱신 버튼이 있다. 템플릿을 통째로 다시 그리므로 매번 다시 걸고, 지금

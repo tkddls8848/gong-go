@@ -13,9 +13,10 @@
       amount: ["all", ...Object.keys(conditions?.AMOUNT_BANDS || {})],
       contract: ["all", ...(conditions?.CONTRACTS || [])],
       joint: ["all", "allowed"],
+      linked: ["all", "yes", "no"],
       award: ["all", ...Object.keys(conditions?.AWARDS || {})],
     };
-    let options = { sort: "published", closing: "all", amount: "all", contract: "all", joint: "all", award: "all" };
+    let options = { sort: "published", closing: "all", amount: "all", contract: "all", joint: "all", award: "all", linked: "all" };
     const accept = (next) => { for (const key in CHOICES) if (CHOICES[key].includes(next?.[key])) options = { ...options, [key]: next[key] }; };
     try { accept(JSON.parse(storage?.getItem(storageKey) || "null")); } catch {}
 
@@ -49,8 +50,10 @@
 
     // 정렬은 안정적이어야 한다 — 같은 마감 시각끼리는 원래 순서(게시일 최신순)를 지킨다.
     // withConditions: 본공고를 볼 때만 참가 조건 필터를 건다. 사전공고에는 그 정보가 없어 전부 빠지게 된다.
-    function apply(rows, { withConditions = false } = {}) {
+    function apply(rows, { withConditions = false, plan = false } = {}) {
       const list = Array.isArray(rows) ? rows : [];
+      // 발주계획에는 마감일이 없다. 공고 연결 여부만 거른다(bidNtceNoList가 차 있으면 공고가 게시된 계획이다).
+      if (plan) return options.linked === "all" ? list : list.filter((row) => Boolean(String(row.linkedNotices || "").trim()) === (options.linked === "yes"));
       const filterConditions = withConditions && conditions && conditions.active(options);
       if (options.sort === "published" && options.closing === "all" && !filterConditions) return list;
       const current = nowKey();

@@ -14,7 +14,7 @@
 | Worker 풀·한도·취소·대체 검색 | [search-scan.js](../public/search-scan.js) | worker-pool, search-limit, inline-cancel |
 | CSV 스캔 메시지 처리 | [search-worker.js](../public/search-worker.js) | [search-cancel.test.js](../test/search-cancel.test.js) |
 | CSV 읽기·행 모델·필터(제외 낱말 포함) | [rows.js](../public/rows.js) | rows, collector-reader-contract |
-| 결과 정렬·마감 필터·마감 D-day·참가 조건 필터 | [list-view.js](../public/list-view.js) | list-view |
+| 결과 정렬·마감 필터·마감 D-day·참가 조건 필터·발주계획 공고 연결 필터 | [list-view.js](../public/list-view.js) | list-view |
 | 본공고 참가 조건 해석(금액 구간·계약방법·공동수급·결정방법·상세 표) | [bid-conditions.js](../public/bid-conditions.js) | bid-conditions |
 | 수집 시작·폴링·완료 반영 | [refresh.js](../public/refresh.js) | refresh-start, refresh-race, refresh-finish |
 | 자연어 응답 검증·적용 시점 | [nl-query.js](../public/nl-query.js) | [nl-query.test.js](../test/nl-query.test.js) |
@@ -26,7 +26,7 @@
 | PDF 좌표 원문 읽기·모아찍기 순서·표 셀·취소 | [pdf-text.js](../public/pdf-text.js), pdf-geometry.js, tools/build-pdf-assets.cjs | pdf-text, pdf-geometry, ecr-pdf-text, 브라우저 검증 |
 | ECR 표·경고·원문 상세 | [ecr-view.js](../public/ecr-view.js) | ecr-view, exports |
 | 장비 총괄표·핵심 규격 미기재·장비 카드·결과 검증 | [equipment.js](../public/equipment.js) | equipment, ecr-data |
-| 공고 링크·첨부·입찰 일정 | [notice-view.js](../public/notice-view.js) | notice-view |
+| 공고 링크·첨부·입찰 일정·발주계획 연계 공고 버튼 | [notice-view.js](../public/notice-view.js) | notice-view |
 | 관심사업 저장·조회 대상·공고 이력·개찰결과 | [tracked.js](../public/tracked.js), tracked-ui.js | tracked, tracked-controls, business-status-contract, 브라우저 검증 |
 | 관심사업 입찰 일정(할 일 목록·월 달력·.ics) | [agenda.js](../public/agenda.js), tracked-ui.js | agenda, 브라우저 검증 |
 | 상세 모달·포커스·탭 | [notice-modal.js](../public/notice-modal.js) | notice-modal, ecr-progress, 브라우저 검증 |

@@ -40,3 +40,12 @@ test("깨진 첨부 항목은 실행 경로에서 제외하고 건수를 안내�
   assert.equal(files.length, 3, "원본 데이터는 변경하지 않는다");
 });
 
+
+test("발주계획의 연계 공고번호는 본공고로 넘어가는 버튼이 되고 목록에는 공고 게시 배지가 붙는다", () => {
+  const plan = { mode: "plan", linkedNotices: "R26BK0001, R26BK<0002>", hasAttachment: false };
+  const output = noticeView.planLinks(plan);
+  assert.match(output, /data-linked-notice="R26BK0001"/);
+  assert.match(output, /data-linked-notice="R26BK&lt;0002&gt;"/, "번호는 이스케이프한다");
+  assert.match(noticeView.fileBadge(plan, []), /공고 게시/);
+  assert.doesNotMatch(noticeView.fileBadge({ mode: "plan", linkedNotices: "" }, []), /공고 게시/);
+});

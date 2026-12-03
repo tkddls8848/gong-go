@@ -40,14 +40,15 @@
     function planLinks(row) {
       const items = [];
       const notices = String(row.linkedNotices || "").split(/[,\s]+/).filter(Boolean);
-      if (notices.length) items.push(`<li><span class="empty-msg">연계 공고번호: ${notices.map(html).join(", ")}</span></li>`);
+      // 연계 공고번호를 누르면 본공고로 넘어가 그 번호를 찾는다(app.js의 openLinkedNotice).
+      if (notices.length) items.push(`<li><span class="empty-msg">이 계획으로 게시된 공고:</span> ${notices.map((no) => `<button type="button" class="linked-notice-btn" data-linked-notice="${html(no)}">${html(no)} 본공고에서 보기</button>`).join(" ")}</li>`);
       items.push(`<li><span class="empty-msg">${row.hasAttachment ? "첨부파일이 있지만 API로는 제공되지 않습니다. 상세 페이지에서 받으세요." : "이 계획에는 첨부파일이 없습니다."}</span></li>`);
       return items.join("");
     }
     // 발주계획 API는 첨부파일 URL을 주지 않고 "첨부가 있는지"(atchFileExistnceYn)만 알려준다.
     // 실제 파일은 상세 페이지에서 받아야 하므로 건수 대신 유무를 표시한다.
     function fileBadge(row, files) {
-      if (row.mode === "plan") return `<span class="file-badge ${row.hasAttachment ? "" : "empty"}">${row.hasAttachment ? "첨부 있음" : "첨부 없음"}</span>`;
+      if (row.mode === "plan") return `<span class="file-badge ${row.hasAttachment ? "" : "empty"}">${row.hasAttachment ? "첨부 있음" : "첨부 없음"}</span>${String(row.linkedNotices || "").trim() ? '<span class="cond-badge linked">공고 게시</span>' : ""}`;
       return `<span class="file-badge ${files.length ? "" : "empty"}">${files.length ? `첨부 ${files.length}` : "첨부 0"}</span>`;
     }
     function scheduleItems(row) {

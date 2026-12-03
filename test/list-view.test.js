@@ -44,7 +44,7 @@ test("보기 옵션은 저장되고 잘못된 값은 무시한다", () => {
   const store = new Map();
   const storage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
   view(storage).set({ sort: "close", closing: "nope" });
-  assert.deepEqual(view(storage).get(), { sort: "close", closing: "all", amount: "all", contract: "all", joint: "all", award: "all" });
+  assert.deepEqual(view(storage).get(), { sort: "close", closing: "all", amount: "all", contract: "all", joint: "all", award: "all", linked: "all" });
   store.set("gong-go:list-view", "{broken");
   assert.equal(view(storage).get().sort, "published");
 });
@@ -64,4 +64,15 @@ test("참가 조건 필터는 본공고를 볼 때만 걸고, 조건 정보가 �
   assert.deepEqual(list.apply(rows, { withConditions: true }).map((row) => row.title), ["적격 30억 일반"]);
   list.set({ award: "all", joint: "allowed", contract: "제한경쟁" });
   assert.deepEqual(list.apply(rows, { withConditions: true }).map((row) => row.title), ["협상 3억 제한"]);
+});
+
+test("발주계획은 마감 옵션을 무시하고 공고 연결 여부만 거른다", () => {
+  const list = view();
+  const rows = [{ mode: "plan", title: "게시됨", linkedNotices: "R26BK01866309" }, { mode: "plan", title: "공고 전", linkedNotices: " " }];
+  list.set({ sort: "close", closing: "soon" });
+  assert.equal(list.apply(rows, { plan: true }), rows);
+  list.set({ linked: "yes" });
+  assert.deepEqual(list.apply(rows, { plan: true }).map((row) => row.title), ["게시됨"]);
+  list.set({ linked: "no" });
+  assert.deepEqual(list.apply(rows, { plan: true }).map((row) => row.title), ["공고 전"]);
 });
