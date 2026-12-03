@@ -28,5 +28,8 @@
     "pdfjs-dist": "6.5.438",
     "playwright-core": "^1.63.0",
     "wrangler": "4.160.1"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }
