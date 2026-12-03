@@ -474,3 +474,13 @@ code { padding: 1px 4px; border-radius: 4px; background: var(--bg-field); }
   .equipment-count { padding: 4px 10px; }
   .spec-mark { margin-left: 6px; }
 }
+
+/* 결과 보기 옵션(정렬·마감 필터). 받은 결과만 다시 정렬하므로 검색 줄이 아니라 결과 머리에 둔다. */
+.results-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.list-tools { display: flex; gap: 8px; }
+.list-tools[hidden] { display: none; }
+.list-tools select { width: auto; }
+/* 마감 D-day. 3일 이내는 경고색, 지난 마감은 흐리게. */
+.dday-badge { display: inline-block; margin-left: 5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); font-size: 11px; font-weight: 600; }
+.dday-badge.soon { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn); }
+.dday-badge.closed { opacity: 0.6; font-weight: 400; }

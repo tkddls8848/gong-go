@@ -103,7 +103,7 @@
     }
     function show() {
       closeModal(); active = true;
-      $("#tracked-view").hidden = false; $(".table-scroll").hidden = true; $(".pagination").hidden = true;
+      $("#tracked-view").hidden = false; $(".table-scroll").hidden = true; $(".pagination").hidden = true; $("#list-tools").hidden = true;
       $("#tracked-toggle").setAttribute("aria-pressed", "true");
       $("#app-subtitle").textContent = "이 브라우저에 저장한 사업의 진행 상태와 개찰결과입니다.";
       document.querySelectorAll(".mode-toggle-btn").forEach(button => {
@@ -114,7 +114,7 @@
     function leave() {
       if (!active) return;
       active = false;
-      $("#tracked-view").hidden = true; $(".table-scroll").hidden = false; $(".pagination").hidden = false;
+      $("#tracked-view").hidden = true; $(".table-scroll").hidden = false; $(".pagination").hidden = false; $("#list-tools").hidden = model.viewMode === "plan";
       $("#tracked-toggle").setAttribute("aria-pressed", "false");
       $("#results-heading").textContent = "조회 결과";
       $("#result-summary").textContent = `${model.filtered.length}건`;

@@ -120,3 +120,13 @@ test("닫히지 않은 인용 필드와 잘못된 인용 뒤 문자는 파일 �
   }
 });
 
+
+test("검색어 앞에 -를 붙인 낱말이 든 공고는 뺀다", () => {
+  const upkeep = { ...BID, bidNtceNo: "20260105124-00", bidNtceNm: "서버 유지보수" };
+  const titles = (q) => scan([BID, upkeep], "bid", { q }, false).matched.map((row) => row.title);
+  assert.deepEqual(titles("서버 -유지보수"), ["서버 도입"]);
+  assert.deepEqual(titles("-유지보수"), ["서버 도입"], "제외 낱말만 있어도 동작한다");
+  assert.deepEqual(titles("서버 -"), ["서버 도입", "서버 유지보수"], "- 하나는 조건이 아니다");
+  // 실시간 조회도 같은 규칙이다.
+  assert.equal(Rows.scanObjects([BID, upkeep], "bid", Rows.makeCriteria({ q: "-유지보수" }), false).matched.length, 1);
+});

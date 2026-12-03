@@ -103,7 +103,7 @@
         </div>
         <div class="filter-q">
           <svg class="field-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.6"></circle><path d="M10.6 10.6L13.5 13.5"></path></svg>
-          <input id="q" placeholder="기관명, 공고번호, 사업명으로 검색" aria-label="검색어">
+          <input id="q" placeholder="기관명, 공고번호, 사업명으로 검색 (-낱말: 제외)" title="공백으로 나눈 낱말을 모두 포함하는 공고를 찾습니다. 앞에 -를 붙인 낱말이 든 공고는 뺍니다(예: 서버 -유지보수)." aria-label="검색어">
         </div>
         <select id="business-type" class="filter-type" aria-label="업무구분"><option value="">업무 전체</option><option>물품</option><option>외자</option><option>용역</option><option>공사</option></select>
         <div class="filter-date">
@@ -124,6 +124,12 @@
 
       <div class="results-header">
         <div class="results-title"><h2><span id="results-heading" tabindex="-1">조회 결과</span> <span id="result-summary"></span></h2><p class="subtitle" id="app-subtitle">로컬 CSV에 저장한 사전공고를 조회합니다.</p></div>
+        <!-- 받은 결과만 다시 정렬·거른다. 다시 내려받지 않으므로 검색 버튼을 누를 필요가 없다.
+             발주계획에는 마감일이 없어 감춘다(list-view.js). -->
+        <div id="list-tools" class="list-tools">
+          <select id="sort-order" aria-label="정렬"><option value="published">게시일 최신순</option><option value="close">마감 임박순</option></select>
+          <select id="close-filter" aria-label="마감 필터"><option value="all">마감 전체</option><option value="open">마감 전만</option><option value="soon">3일 이내 마감</option></select>
+        </div>
       </div>
       <section id="tracked-view" hidden>
         <div class="tracked-tools"><button id="tracked-refresh" class="secondary-btn btn-sm" type="button">결과 새로 확인</button><p id="tracked-status" class="hint" role="status" aria-live="polite"></p></div>
@@ -196,6 +202,7 @@
   <script src="data-index.js"></script>
   <script src="search-scan.js"></script>
   <script src="search.js"></script>
+  <script src="list-view.js"></script>
   <script src="refresh.js"></script>
   <script src="nl-query.js"></script>
   <script src="ai-access.js"></script>

@@ -7,7 +7,7 @@
   } = {}) {
     // 발주계획은 마감일이 없고 발주예정월이 그 자리를 대신하며, 첨부 URL도 없어 그 칸이 빈다.
     // 나라장터 링크는 모드마다 자리가 달라지지 않도록 전용 열로 뺐다.
-    function downloadCsv() { downloadRows([["유형", "공고번호", "업무", "수요기관", "사업명(공고명)", "게시일", "마감일/발주예정", "첨부파일", "나라장터 링크"], ...model.filtered.map((row) => [MODE_NAMES[row.mode] || row.mode, numberOf(row), row.businessType, row.institution, row.title, row.publishedAt, row.mode === "plan" ? row.orderMonth : row.closeAt, row.mode === "plan" ? "" : normalizeFiles(row.files).map((file) => `${file.name} (${file.url})`).join(" | "), row.detailUrl || ""])], "gong-go"); }
+    function downloadCsv() { downloadRows([["유형", "공고번호", "업무", "수요기관", "사업명(공고명)", "게시일", "마감일/발주예정", "첨부파일", "나라장터 링크"], ...(model.shown || model.filtered).map((row) => [MODE_NAMES[row.mode] || row.mode, numberOf(row), row.businessType, row.institution, row.title, row.publishedAt, row.mode === "plan" ? row.orderMonth : row.closeAt, row.mode === "plan" ? "" : normalizeFiles(row.files).map((file) => `${file.name} (${file.url})`).join(" | "), row.detailUrl || ""])], "gong-go"); }
     // 서버에 저장된 결과는 없다. 지금 모달에 보이는 이번 분석 결과만 CSV로 내려받는다.
     // 공고번호는 파일명에 있으므로 열은 규격번호·요청내용·스펙·비고만 둔다. 근거·모델 등은 화면에서 본다.
     // 정규화 수치는 스펙 원문에서 읽은 수와 단위다. 비교·정렬용으로 마지막 열에 덧붙인다.

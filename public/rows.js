@@ -127,10 +127,13 @@
     // 부분일치는 두 글자 이하가 하나라도 섞이면 켜지 않는다. "한국"이 들어오면 사실상 전체
     // 조회가 되어, 조건을 넣었는데 안 넣은 것보다 더 나쁜 결과(느리고 부정확)가 된다.
     const loosely = loose && names.length > 0 && names.every((name) => name.length >= 3);
+    // 검색어는 공백으로 갈라 모두 포함해야 통과한다. 예전에는 통째로 한 번 includes 해서
+    // "국민연금 클라우드"처럼 서로 떨어진 낱말은 붙어 있을 때만 걸렸다.
+    // "-"로 시작하는 낱말은 제외 조건이다("서버 -유지보수"). "-" 하나만 있으면 무시한다.
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return {
-      // 검색어는 공백으로 갈라 모두 포함해야 통과한다. 예전에는 통째로 한 번 includes 해서
-      // "국민연금 클라우드"처럼 서로 떨어진 낱말은 붙어 있을 때만 걸렸다.
-      terms: q.trim().toLowerCase().split(/\s+/).filter(Boolean),
+      terms: words.filter((word) => !word.startsWith("-")),
+      excludes: words.filter((word) => word.length > 1 && word.startsWith("-")).map((word) => word.slice(1)),
       type,
       from,
       to,
@@ -159,9 +162,11 @@
       const name = norm(first(cells, columns.institution));
       if (!(code ? criteria.codes.has(code) || nameHit(criteria.namesWithoutCode, criteria.namesWithoutCodeList, name) : nameHit(criteria.names, criteria.nameList, name))) return false;
     }
-    if (criteria.terms.length) {
+    const excludes = criteria.excludes || [];
+    if (criteria.terms.length || excludes.length) {
       const haystack = `${first(cells, columns.number)} ${first(cells, columns.institution)} ${first(cells, columns.title)}`.toLowerCase();
       for (let i = 0; i < criteria.terms.length; i += 1) if (!haystack.includes(criteria.terms[i])) return false;
+      for (let i = 0; i < excludes.length; i += 1) if (haystack.includes(excludes[i])) return false;
     }
     return true;
   }

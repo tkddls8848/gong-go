@@ -13,7 +13,8 @@
 | 검색 조건·최신 공고 병합 | [search.js](../public/search.js) | [dates.test.js](../test/dates.test.js), 브라우저 검증 |
 | Worker 풀·한도·취소·대체 검색 | [search-scan.js](../public/search-scan.js) | worker-pool, search-limit, inline-cancel |
 | CSV 스캔 메시지 처리 | [search-worker.js](../public/search-worker.js) | [search-cancel.test.js](../test/search-cancel.test.js) |
-| CSV 읽기·행 모델·필터 | [rows.js](../public/rows.js) | rows, collector-reader-contract |
+| CSV 읽기·행 모델·필터(제외 낱말 포함) | [rows.js](../public/rows.js) | rows, collector-reader-contract |
+| 결과 정렬·마감 필터·마감 D-day | [list-view.js](../public/list-view.js) | list-view |
 | 수집 시작·폴링·완료 반영 | [refresh.js](../public/refresh.js) | refresh-start, refresh-race, refresh-finish |
 | 자연어 응답 검증·적용 시점 | [nl-query.js](../public/nl-query.js) | [nl-query.test.js](../test/nl-query.test.js) |
 | AI 잠금·해제 | [ai-access.js](../public/ai-access.js) | [ai-access.test.js](../test/ai-access.test.js) |
