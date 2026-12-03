@@ -132,8 +132,23 @@
         </div>
       </div>
       <section id="tracked-view" hidden>
-        <div class="tracked-tools"><button id="tracked-refresh" class="secondary-btn btn-sm" type="button">결과 새로 확인</button><p id="tracked-status" class="hint" role="status" aria-live="polite"></p></div>
+        <div class="tracked-tools">
+          <div class="tracked-tabs" role="group" aria-label="관심사업 보기"><button id="tracked-tab-list" class="tracked-tab active" type="button" aria-pressed="true">사업 목록</button><button id="tracked-tab-agenda" class="tracked-tab" type="button" aria-pressed="false">입찰 일정</button></div>
+          <button id="tracked-refresh" class="secondary-btn btn-sm" type="button">결과 새로 확인</button><p id="tracked-status" class="hint" role="status" aria-live="polite"></p>
+        </div>
         <div id="tracked-list"></div>
+        <!-- 관심사업의 마감·개찰 일정. 저장하지 않고 관심사업 목록에서 매번 계산한다(agenda.js). -->
+        <div id="tracked-agenda" hidden>
+          <div class="agenda-tools">
+            <button id="agenda-prev" class="secondary-btn btn-sm" type="button" aria-label="이전 달">‹</button>
+            <span id="agenda-month" class="agenda-month"></span>
+            <button id="agenda-next" class="secondary-btn btn-sm" type="button" aria-label="다음 달">›</button>
+            <button id="agenda-ics" class="secondary-btn btn-sm" type="button" title="다가오는 일정을 구글·아웃룩·휴대폰 캘린더에 가져올 수 있는 파일로 내려받습니다. 마감 하루 전 알림이 들어 있습니다.">캘린더 파일(.ics) 내려받기</button>
+          </div>
+          <div id="agenda-calendar"></div>
+          <h3 class="agenda-heading">다가오는 일정</h3>
+          <div id="agenda-list"></div>
+        </div>
       </section>
       <!-- 유형 열은 없다. 한 번에 한 모드만 조회하므로(applyFilters가 그 모드의 파일만 받는다)
            모든 행에서 같은 값이 되고, 지금 보는 유형은 레일에서 이미 켜져 있다. -->
@@ -197,6 +212,7 @@
   <script src="format.js"></script>
   <script src="notice-view.js"></script>
   <script src="tracked.js"></script>
+  <script src="agenda.js"></script>
   <script src="tracked-ui.js"></script>
   <script src="notice-modal.js"></script>
   <script src="data-index.js"></script>

@@ -484,3 +484,39 @@ code { padding: 1px 4px; border-radius: 4px; background: var(--bg-field); }
 .dday-badge { display: inline-block; margin-left: 5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); font-size: 11px; font-weight: 600; }
 .dday-badge.soon { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn); }
 .dday-badge.closed { opacity: 0.6; font-weight: 400; }
+
+/* 관심사업 보기 탭(사업 목록·입찰 일정). */
+.tracked-tabs { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.tracked-tab { padding: 5px 12px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.tracked-tab.active { background: var(--blue-bg); color: var(--blue-text); }
+#tracked-agenda[hidden], #tracked-list[hidden], .tracked-tab[hidden] { display: none; }
+/* 입찰 일정: 월 달력과 다가오는 일정 목록(agenda.js). */
+.agenda-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.agenda-month { min-width: 92px; text-align: center; font-weight: 600; }
+#agenda-ics { margin-left: auto; }
+.agenda-calendar { width: 100%; table-layout: fixed; border-collapse: collapse; }
+/* 전역 표 규칙(1~3열 고정 폭·글꼴)을 끊는다 — 달력의 일·월·화가 132·64·172px로 늘어 좁은 화면을 넘쳤다. */
+.agenda-calendar th, .agenda-calendar td { width: auto; font-family: inherit; color: var(--text-2); text-align: left; }
+.agenda-calendar th { padding: 4px; color: var(--muted); font-size: 12px; font-weight: 500; text-align: center; }
+.agenda-calendar td { height: 74px; padding: 4px; border: 1px solid var(--border); vertical-align: top; font-size: 11px; }
+.agenda-calendar .cal-empty { border-color: transparent; }
+.cal-num { display: block; color: var(--muted); font-size: 12px; }
+.cal-today { outline: 2px solid var(--blue); outline-offset: -2px; }
+.cal-today .cal-num { color: var(--blue-text); font-weight: 700; }
+.cal-past { opacity: 0.55; }
+.cal-event { display: block; margin-top: 2px; padding: 0 3px; overflow: hidden; border-radius: 3px; background: var(--blue-bg); color: var(--blue-text); white-space: nowrap; text-overflow: ellipsis; }
+.cal-more { display: block; margin-top: 2px; color: var(--muted); }
+.agenda-heading { margin: 20px 0 8px; font-size: 15px; }
+.agenda-list, .agenda-list ul { margin: 0; padding: 0; list-style: none; }
+.agenda-day { margin-bottom: 12px; }
+.agenda-date { margin: 0 0 4px; font-weight: 600; }
+.agenda-date .dday-badge { margin: 0 6px 0 0; }
+.agenda-item { display: grid; grid-template-columns: 64px 150px minmax(0, 1fr) minmax(0, 200px); gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.agenda-time, .agenda-inst { color: var(--muted); }
+.agenda-kind { font-weight: 600; }
+@media (max-width: 700px) {
+  .agenda-calendar td { height: 52px; }
+  .cal-event { font-size: 10px; }
+  .agenda-item { grid-template-columns: 56px minmax(0, 1fr); }
+  .agenda-title, .agenda-inst { grid-column: 2; }
+}

@@ -140,6 +140,31 @@ async function main() {
         trackedDenied = false;
         assert.equal(await page.locator("#tracked-list").evaluate(node => node.scrollWidth > 0), true);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, "tracked view must not overflow the page");
+        // 입찰 일정 탭. 확인 응답을 붙잡아 두어 개찰 전(결과 없음) 사업으로 남긴다 — 개찰된 사업은 일정에서 빠진다.
+        // 바로 위 권한 거부로 남은 오류를 먼저 지운다. 남아 있으면 저장 직후 확인이 그 사업까지 다시 불러 요청 둘이 붙잡힌다.
+        await page.evaluate(() => trackedUi.refresh({ all: true }));
+        holdTracked = true;
+        await page.evaluate(() => { trackedUi.toggle({ mode: "bid", announcementNumber: "AGENDA-1", title: "일정 확인 사업", institution: "일정기관", closeAt: "2026-09-29 10:00", bidSchedule: { bidQlfctRgstDt: "2026-09-28 18:00", bidClseDt: "2026-09-29 10:00", opengDt: "2026-09-29 11:00" } }); });
+        await page.locator("#tracked-tab-agenda").click();
+        assert.equal(await page.locator("#tracked-list").isVisible(), false);
+        assert.equal(await page.locator("#agenda-month").textContent(), "2026년 9월");
+        assert.match(await page.locator("#agenda-list").textContent(), /D-2\s*9월 28일 \(월\)[\s\S]*입찰참가자격 등록 마감[\s\S]*D-3\s*9월 29일 \(화\)[\s\S]*입찰서 제출 마감[\s\S]*개찰/);
+        assert.equal(await page.locator(".agenda-calendar .cal-has").count(), 2);
+        if (process.env.SMOKE_SHOTS) await page.screenshot({ path: path.join(process.env.SMOKE_SHOTS, `agenda-${viewport.width}.png`), fullPage: true });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, "agenda must not overflow the page");
+        const icsDownload = page.waitForEvent("download");
+        await page.locator("#agenda-ics").click();
+        const ics = await fs.readFile(await (await icsDownload).path(), "utf8");
+        assert.match(ics, /DTSTART:20260929T010000Z[\s\S]*SUMMARY:\[입찰서 제출 마감\] 일정 확인 사업/);
+        await page.locator("#agenda-next").click();
+        assert.equal(await page.locator("#agenda-month").textContent(), "2026년 10월");
+        await page.locator("#tracked-tab-list").click();
+        assert.equal(await page.locator("#tracked-agenda").isVisible(), false);
+        while (!releaseTracked) await new Promise(resolve => setTimeout(resolve, 10));
+        holdTracked = false; releaseTracked(); releaseTracked = null;
+        await page.waitForFunction(() => JSON.parse(localStorage.getItem("gong-go:tracked-businesses")).items.find(item => item.id === "bid:AGENDA-1")?.result);
+        await page.evaluate(() => trackedUi.toggle({ mode: "bid", announcementNumber: "AGENDA-1" }));
+        assert.equal(await page.locator("#tracked-count").textContent(), "1");
         await openRail();
         await page.locator(".mode-toggle-btn[data-mode='bid']").click();
         assert.equal(await page.locator("#tracked-view").isVisible(), false);

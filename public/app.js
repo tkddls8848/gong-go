@@ -72,6 +72,7 @@ const tracked = GongTracked.createTracked({ html, fetchJson: async (url) => {
 } });
 const trackedUi = GongTrackedUi.createTrackedUi({
   $, document, tracked, model, html, modeSubtitles: MODE_SUBTITLES,
+  agenda: GongAgenda.createAgenda({ html }), download: (blob, name) => downloadBlob(blob, name),
   closeModal: () => closeModal(), closeRail: () => { if (railNarrow()) setRail(true, false); }
 });
 const { modalSubtitle, detailLink, attachmentWarnings, planLinks, fileBadge,

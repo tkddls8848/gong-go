@@ -27,6 +27,7 @@
 | 장비 총괄표·핵심 규격 미기재·장비 카드·결과 검증 | [equipment.js](../public/equipment.js) | equipment, ecr-data |
 | 공고 링크·첨부·입찰 일정 | [notice-view.js](../public/notice-view.js) | notice-view |
 | 관심사업 저장·조회 대상·공고 이력·개찰결과 | [tracked.js](../public/tracked.js), tracked-ui.js | tracked, tracked-controls, business-status-contract, 브라우저 검증 |
+| 관심사업 입찰 일정(할 일 목록·월 달력·.ics) | [agenda.js](../public/agenda.js), tracked-ui.js | agenda, 브라우저 검증 |
 | 상세 모달·포커스·탭 | [notice-modal.js](../public/notice-modal.js) | notice-modal, ecr-progress, 브라우저 검증 |
 | 공고·이번 ECR 결과(규격번호별·장비별) 내보내기 | [exports.js](../public/exports.js), [csv.js](../public/csv.js) | exports, csv |
 | 통신 시간 제한·오류 | [http.js](../public/http.js) | http |

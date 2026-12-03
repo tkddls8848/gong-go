@@ -1,7 +1,9 @@
 (function (scope) {
   "use strict";
-  function createTrackedUi({ $, document = scope.document, tracked, model, html, modeSubtitles, closeModal = () => {}, closeRail = () => {} } = {}) {
+  function createTrackedUi({ $, document = scope.document, tracked, model, html, modeSubtitles, closeModal = () => {}, closeRail = () => {}, agenda = null, download = () => {}, now = () => Date.now() } = {}) {
     let active = false, visibleRows = [], running = null, queuedSave = false;
+    // 관심사업 화면 안의 두 보기. 일정은 관심사업 목록에서 매번 계산하므로(agenda.js) 따로 저장하지 않는다.
+    let view = "list", month = agenda ? agenda.monthOf(now()) : "";
     const expanded = new Set();
     const canTrack = row => row && ["bid", "pre"].includes(row.mode);
     function rowButton(row, index) {
@@ -43,6 +45,7 @@
             control: [...row.querySelectorAll("a, button, input, select, textarea")].indexOf(focused) };
         }
       }
+      renderAgenda();
       $("#tracked-list").innerHTML = tracked.renderList();
       for (const button of $("#tracked-list").querySelectorAll("[data-tracked-id]")) {
         if (!expanded.has(button.dataset.trackedId)) continue;
@@ -65,6 +68,24 @@
         const fallback = $("#tracked-refresh").disabled ? $("#results-heading") : $("#tracked-refresh");
         (target || titles[Math.min(Math.max(0, focus.index), titles.length - 1)] || fallback).focus();
       }
+    }
+    function renderAgenda() {
+      if (!agenda) return;
+      const items = tracked.items(), [year, mon] = month.split("-");
+      $("#agenda-month").textContent = `${year}년 ${Number(mon)}월`;
+      $("#agenda-calendar").innerHTML = agenda.renderMonth(items, month, now());
+      $("#agenda-list").innerHTML = agenda.renderList(items, now());
+      $("#agenda-ics").disabled = !agenda.upcoming(items, now()).length;
+    }
+    function setView(next) {
+      view = agenda && next === "agenda" ? "agenda" : "list";
+      $("#tracked-list").hidden = view !== "list";
+      $("#tracked-agenda").hidden = view !== "agenda";
+      for (const [id, name] of [["#tracked-tab-list", "list"], ["#tracked-tab-agenda", "agenda"]]) {
+        $(id).setAttribute("aria-pressed", String(view === name));
+        $(id).classList?.toggle("active", view === name);
+      }
+      if (view === "agenda") renderAgenda();
     }
     function report(text) {
       $("#tracked-status").textContent = text;
@@ -125,6 +146,15 @@
       });
     }
     $("#tracked-toggle").onclick = show;
+    $("#tracked-tab-list").onclick = () => setView("list");
+    $("#tracked-tab-agenda").onclick = () => setView("agenda");
+    $("#tracked-tab-agenda").hidden = !agenda;
+    $("#agenda-prev").onclick = () => { month = agenda.shiftMonth(month, -1); renderAgenda(); };
+    $("#agenda-next").onclick = () => { month = agenda.shiftMonth(month, 1); renderAgenda(); };
+    $("#agenda-ics").onclick = () => {
+      if (!agenda) return;
+      download(new Blob([agenda.ics(tracked.items(), now())], { type: "text/calendar;charset=utf-8" }), "gong-go-입찰일정.ics");
+    };
     $("#tracked-refresh").onclick = () => refresh({ all: true });
     $("#modal-track-btn").onclick = () => toggle(model.currentRow);
     $("#results").addEventListener("click", event => {
@@ -144,7 +174,7 @@
       }
     };
     sync();
-    return { isActive: () => active, rowButton, syncRows(rows) { visibleRows = rows; sync(); }, modalOpened, show, leave, refresh, toggle };
+    return { isActive: () => active, setView, rowButton, syncRows(rows) { visibleRows = rows; sync(); }, modalOpened, show, leave, refresh, toggle };
   }
   const api = { createTrackedUi };
   scope.GongTrackedUi = api;
