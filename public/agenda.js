@@ -6,6 +6,7 @@
   // 화면에 늘어놓는 순서이기도 하다. 같은 시각이면 이 순서로 놓는다.
   const KINDS = [
     ["opninRgstClseDt", "사전규격 의견등록 마감"],
+    ["dcmtgOprtnDt", "현장설명회"],
     ["bidQlfctRgstDt", "입찰참가자격 등록 마감"],
     ["cmmnSpldmdAgrmntClseDt", "공동수급 협정 마감"],
     ["bidBeginDt", "입찰서 제출 시작"],

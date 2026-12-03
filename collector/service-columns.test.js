@@ -29,13 +29,15 @@ test("화면과 파이프라인이 읽는 컬럼을 남긴다", () => {
     dminsttCd: "B550001", dminsttNm: "기관", rlDminsttNm: "실수요기관", ntceInsttNm: "공고기관",
     ntceSpecDocUrl1: "https://example.go.kr/1", ntceSpecFileNm1: "규격서.hwp",
     ntceSpecDocUrl10: "https://example.go.kr/10", ntceSpecFileNm10: "붙임10.hwp",
+    // 참가 조건은 상세 화면과 목록 필터가 쓴다.
+    sucsfbidMthdNm: "적격심사", presmptPrce: "1000000", cmmnSpldmdMethdNm: "(전자)공동이행", dcmtgOprtnDt: "2026-08-18 10:00",
     // 아래는 조회 UI·downloader·converter·analyzer 어디서도 참조하지 않는다.
-    sucsfbidMthdNm: "적격심사", ntceInsttOfclTelNo: "02-0000-0000", presmptPrce: "1000000",
+    ntceInsttOfclTelNo: "02-0000-0000", prearngPrceDcsnMthdNm: "복수예가",
   });
-  for (const key of ["ntceKindNm", "bidNtceNm", "bidQlfctRgstDt", "cmmnSpldmdAgrmntClseDt", "bidBeginDt", "bidClseDt", "opengDt", "dminsttCd", "rlDminsttNm", "ntceSpecDocUrl1", "ntceSpecFileNm10"]) {
+  for (const key of ["ntceKindNm", "bidNtceNm", "bidQlfctRgstDt", "cmmnSpldmdAgrmntClseDt", "bidBeginDt", "bidClseDt", "opengDt", "dminsttCd", "rlDminsttNm", "ntceSpecDocUrl1", "ntceSpecFileNm10", "sucsfbidMthdNm", "presmptPrce", "cmmnSpldmdMethdNm", "dcmtgOprtnDt"]) {
     assert.ok(key in bid, key);
   }
-  for (const key of ["sucsfbidMthdNm", "ntceInsttOfclTelNo", "presmptPrce"]) assert.ok(!(key in bid), key);
+  for (const key of ["ntceInsttOfclTelNo", "prearngPrceDcsnMthdNm"]) assert.ok(!(key in bid), key);
 
   const plan = project({
     orderPlanUntyNo: "1", bizNm: "차세대 포털", orderYear: "2026", orderMnth: "7",

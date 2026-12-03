@@ -6,17 +6,21 @@
   const SOON_DAYS = 3;
   const DAY_MS = 86400000;
 
-  function createListView({ storage = null, now = () => Date.now(), storageKey = "gong-go:list-view" } = {}) {
-    let options = { sort: "published", closing: "all" };
-    try {
-      const saved = JSON.parse(storage?.getItem(storageKey) || "null");
-      if (SORTS.includes(saved?.sort)) options.sort = saved.sort;
-      if (CLOSINGS.includes(saved?.closing)) options.closing = saved.closing;
-    } catch {}
+  // 본공고 참가 조건 필터(금액 구간·계약방법·공동수급·낙찰자 결정방법)는 bid-conditions.js가 판정한다.
+  function createListView({ storage = null, now = () => Date.now(), storageKey = "gong-go:list-view", conditions = scope.GongBidConditions } = {}) {
+    const CHOICES = {
+      sort: SORTS, closing: CLOSINGS,
+      amount: ["all", ...Object.keys(conditions?.AMOUNT_BANDS || {})],
+      contract: ["all", ...(conditions?.CONTRACTS || [])],
+      joint: ["all", "allowed"],
+      award: ["all", ...Object.keys(conditions?.AWARDS || {})],
+    };
+    let options = { sort: "published", closing: "all", amount: "all", contract: "all", joint: "all", award: "all" };
+    const accept = (next) => { for (const key in CHOICES) if (CHOICES[key].includes(next?.[key])) options = { ...options, [key]: next[key] }; };
+    try { accept(JSON.parse(storage?.getItem(storageKey) || "null")); } catch {}
 
     function set(next) {
-      if (SORTS.includes(next?.sort)) options = { ...options, sort: next.sort };
-      if (CLOSINGS.includes(next?.closing)) options = { ...options, closing: next.closing };
+      accept(next);
       try { storage?.setItem(storageKey, JSON.stringify(options)); } catch {}
       return { ...options };
     }
@@ -44,11 +48,14 @@
     }
 
     // 정렬은 안정적이어야 한다 — 같은 마감 시각끼리는 원래 순서(게시일 최신순)를 지킨다.
-    function apply(rows) {
+    // withConditions: 본공고를 볼 때만 참가 조건 필터를 건다. 사전공고에는 그 정보가 없어 전부 빠지게 된다.
+    function apply(rows, { withConditions = false } = {}) {
       const list = Array.isArray(rows) ? rows : [];
-      if (options.sort === "published" && options.closing === "all") return list;
+      const filterConditions = withConditions && conditions && conditions.active(options);
+      if (options.sort === "published" && options.closing === "all" && !filterConditions) return list;
       const current = nowKey();
       let result = list;
+      if (filterConditions) result = result.filter((row) => conditions.matches(row, options));
       if (options.closing !== "all") {
         result = result.filter((row) => {
           const info = deadline(row, current);

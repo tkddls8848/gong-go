@@ -2,7 +2,7 @@
 (function (scope) {
   "use strict";
   function createNoticeView({
-    html, numberOf, format, document = scope.document, openModal
+    html, numberOf, format, document = scope.document, openModal, conditions = scope.GongBidConditions
   } = {}) {
     function modalSubtitle(row, files) {
       if (row.mode !== "plan") return `${row.institution || "-"} · ${row.businessType || "-"} · 번호 ${numberOf(row) || "-"} · 첨부 ${files.length}건`;
@@ -54,6 +54,7 @@
       const schedule = row.bidSchedule || {};
       return [
         ["공고 게시", schedule.bidNtceDt],
+        ["현장설명회", schedule.dcmtgOprtnDt],
         ["입찰참가자격 등록 마감", schedule.bidQlfctRgstDt],
         ["공동수급협정 마감", schedule.cmmnSpldmdAgrmntClseDt],
         ["입찰서 제출 시작", schedule.bidBeginDt],
@@ -61,10 +62,25 @@
         ["개찰 예정", schedule.opengDt],
       ].filter((item) => item[1]);
     }
+    // 참가 조건 표. 2026-12 전에 수집한 공고에는 조건 정보가 없어 안내만 남긴다.
+    function renderConditions(row) {
+      const items = conditions ? conditions.details(row) : [];
+      if (!items.length) return '<p class="schedule-empty">저장된 참가 조건이 없습니다. 2026년 12월 이후 수집한 공고부터 표시됩니다. 나라장터 원문에서 확인하세요.</p>';
+      return `<dl class="condition-list">${items.map(([label, value]) => `<div class="condition-item"><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`).join("")}</dl><p class="schedule-note">지역제한 업체의 소재지 조건과 업종 목록은 공고문에서 확인하세요.</p>`;
+    }
+    // 목록 제목 옆의 짧은 배지: 추정가격과 계약방법. 조건 정보가 없으면 아무것도 붙이지 않는다.
+    function conditionBadges(row) {
+      if (!conditions || row.mode !== "bid") return "";
+      const amount = conditions.amountOf(row), contract = conditions.contractOf(row);
+      return (amount ? `<span class="cond-badge" title="${html(amount.basis)}">${html(conditions.shortAmount(amount.value))}</span>` : "")
+        + (contract ? `<span class="cond-badge">${html(contract)}</span>` : "")
+        + (/협상/.test(conditions.awardOf(row)) ? '<span class="cond-badge">협상</span>' : "");
+    }
     function renderBidSchedule(row) {
       const items = scheduleItems(row);
-      if (!items.length) return '<p class="schedule-empty">저장된 입찰 일정이 없습니다. 다음 데이터 갱신부터 공공 API의 일정 정보가 함께 저장됩니다.</p>';
-      return `<ol class="schedule-list">${items.map(([label, value]) => `<li class="schedule-item"><span class="schedule-dot" aria-hidden="true"></span><span class="schedule-label">${html(label)}</span><time class="schedule-time">${html(value)}</time></li>`).join("")}</ol><p class="schedule-note">개찰 예정은 실제 개찰 처리 시각이 아니라 개찰을 시작할 수 있는 최초 시각입니다.</p>`;
+      const conditionsHtml = `<h4 class="schedule-heading">참가 조건</h4>${renderConditions(row)}`;
+      if (!items.length) return `<h4 class="schedule-heading">입찰 일정</h4><p class="schedule-empty">저장된 입찰 일정이 없습니다. 다음 데이터 갱신부터 공공 API의 일정 정보가 함께 저장됩니다.</p>${conditionsHtml}`;
+      return `<h4 class="schedule-heading">입찰 일정</h4><ol class="schedule-list">${items.map(([label, value]) => `<li class="schedule-item"><span class="schedule-dot" aria-hidden="true"></span><span class="schedule-label">${html(label)}</span><time class="schedule-time">${html(value)}</time></li>`).join("")}</ol><p class="schedule-note">개찰 예정은 실제 개찰 처리 시각이 아니라 개찰을 시작할 수 있는 최초 시각입니다.</p>${conditionsHtml}`;
     }
     function normalizeFiles(files) { return Array.isArray(files) ? files.filter((file) => file && typeof file === "object" && safeExternalUrl(file.url)).map((file) => ({ ...file, name: typeof file.name === "string" ? file.name : "첨부파일", url: safeExternalUrl(file.url) })) : []; }
     function wireEcrEntrypoints(rows) {
@@ -80,7 +96,7 @@
         title.parentElement.append(button);
       });
     }
-    return { modalSubtitle, detailLink, safeExternalUrl, attachmentWarnings, planLinks, fileBadge, scheduleItems, renderBidSchedule, normalizeFiles, wireEcrEntrypoints };
+    return { modalSubtitle, detailLink, safeExternalUrl, attachmentWarnings, planLinks, fileBadge, scheduleItems, renderBidSchedule, renderConditions, conditionBadges, normalizeFiles, wireEcrEntrypoints };
   }
   const api = { createNoticeView };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

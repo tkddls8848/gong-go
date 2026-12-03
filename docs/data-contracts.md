@@ -23,6 +23,18 @@
   읽는 곳은 `public/rows.js`(첨부 목록 뒤에 `source: "제안요청정보"`, `kind`와 함께)와 `downloader/attachments.js`입니다.
   이 컬럼을 도입하기 전에 수집한 구간에는 없습니다. 백필(`backfill.yml`)이나 범위 지정 수집으로 채웁니다.
 
+## 본공고 참가 조건 컬럼
+
+- 컬럼: `presmptPrce`(추정가격), `asignBdgtAmt`(배정예산), `cntrctCnclsMthdNm`(계약방법), `sucsfbidMthdNm`(낙찰자 결정방법),
+  `bidMethdNm`(입찰방식), `cmmnSpldmdMethdNm`(공동수급 방식), `cmmnSpldmdCorpRgnLmtYn`·`indstrytyLmtYn`(지역·업종 제한 여부),
+  `dcmtgOprtnDt`·`dcmtgOprtnPlce`(현장설명 일시·장소). 공고 목록 API 응답에 원래 있던 컬럼이라 raw에는 처음부터 있고,
+  서비스 CSV에는 2026-12부터 싣습니다.
+- 읽는 곳: `public/rows.js`가 값이 있는 것만 `row.conditions`에, 현장설명 일시는 `row.bidSchedule`에 싣고
+  `public/bid-conditions.js`가 해석합니다(목록 필터·배지·상세 표). 관심사업 일정(`public/agenda.js`)도 현장설명 일시를 씁니다.
+- 과거 구간은 다시 만들지 않습니다. 새벽 35일 재수집이 아직 마감 전인 공고를 모두 덮으므로 입찰 준비에 필요한 공고는
+  하루 안에 채워집니다. 그 전 공고는 조건 필터를 걸면 빠지고, 상세에는 "저장된 참가 조건이 없습니다"가 나옵니다.
+- 참가 가능 지역(지역제한 공고의 소재지 목록)은 이 응답에 없습니다. 공고문에서 확인하도록 안내합니다.
+
 ## 발주계획의 제약
 
 발주계획(`plan`)은 사전공고·본공고와 같은 화면에서 같은 방식으로 조회되지만, **보유 범위가 소급되지 않습니다.**

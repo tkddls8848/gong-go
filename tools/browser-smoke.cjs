@@ -229,9 +229,24 @@ async function main() {
         // 검색 데이터 파이프라인이 아니라 실제 ECR 진입 동선 검증용 공고 fixture다.
         await page.evaluate(() => {
           setMode("bid");
-          model.filtered = [{ mode: "bid", announcementNumber: "R26-test", title: "테스트 서버 도입 제안요청", institution: "검증기관", detailUrl: "javascript:alert(1)", files: [null, { name: "실행 불가", url: "javascript:alert(1)" }, { name: "제안요청서.pdf", url: "https://example.go.kr/rfp.pdf" }, { name: "제안요청서_원본.pdf", url: "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26-test&bidPbancOrd=000&fileType=&fileSeq=3&prcmBsneSeCd=03" }, { name: "사업 수행 계획.pdf", url: "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadRfpFile.do?rfpNo=R26DH-test&rfpOrd=000&rfpUntyAtchFileNo=6", source: "제안요청정보", kind: "제안요청서" }] }];
+          model.filtered = [{ mode: "bid", announcementNumber: "R26-test", title: "테스트 서버 도입 제안요청", institution: "검증기관", detailUrl: "javascript:alert(1)", files: [null, { name: "실행 불가", url: "javascript:alert(1)" }, { name: "제안요청서.pdf", url: "https://example.go.kr/rfp.pdf" }, { name: "제안요청서_원본.pdf", url: "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26-test&bidPbancOrd=000&fileType=&fileSeq=3&prcmBsneSeCd=03" }, { name: "사업 수행 계획.pdf", url: "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadRfpFile.do?rfpNo=R26DH-test&rfpOrd=000&rfpUntyAtchFileNo=6", source: "제안요청정보", kind: "제안요청서" }], closeAt: "2026-09-29 10:00", bidSchedule: { dcmtgOprtnDt: "2026-09-27 14:00", bidClseDt: "2026-09-29 10:00" }, conditions: { presmptPrce: "450000000", cntrctCnclsMthdNm: "제한경쟁", sucsfbidMthdNm: "협상에의한계약-협상에 의한 낙찰자 결정", cmmnSpldmdMethdNm: "(전자)공동이행", indstrytyLmtYn: "Y" } }];
           renderRows(model.filtered);
         });
+        // 본공고 참가 조건: 목록 배지·D-day, 금액 구간 필터, 상세의 일정·참가조건 탭.
+        assert.equal(await page.locator("#condition-tools").isVisible(), true);
+        assert.match(await page.locator("#results").textContent(), /4\.5억[\s\S]*제한경쟁[\s\S]*협상[\s\S]*D-3/);
+        await page.locator("#amount-filter").selectOption("ge100");
+        assert.equal(await page.locator("#results .title-link").count(), 0);
+        assert.match(await page.locator("#result-summary").textContent(), /0건 \(전체 1건 중\)/);
+        await page.locator("#amount-filter").selectOption("1to5");
+        assert.equal(await page.locator("#results .title-link").count(), 1);
+        await page.locator("#amount-filter").selectOption("all");
+        await page.locator("#results .title-link").click();
+        await page.locator("#schedule-tab").click();
+        assert.match(await page.locator("#schedule-content").textContent(), /현장설명회[\s\S]*2026-09-27 14:00[\s\S]*추정가격450,000,000원 \(4\.5억\)[\s\S]*공동수급허용 · 공동이행/);
+        if (process.env.SMOKE_SHOTS) await page.screenshot({ path: path.join(process.env.SMOKE_SHOTS, `conditions-${viewport.width}.png`), fullPage: false });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, "conditions must not overflow the page");
+        await page.keyboard.press("Escape");
         await page.locator(".ecr-entry-btn").click();
         assert.match(await page.locator("#modal-file-list").textContent(), /첨부 링크 2건을 제외/);
         assert.match(await page.locator("#modal-file-list").textContent(), /상세 링크 형식/);

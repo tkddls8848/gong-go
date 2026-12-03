@@ -1,10 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createListView } = require("../public/list-view.js");
+const conditions = require("../public/bid-conditions.js");
 
 // KST 2026-12-03 10:00 = UTC 01:00.
 const NOW = Date.parse("2026-12-03T01:00:00Z");
-const view = (storage) => createListView({ now: () => NOW, storage });
+const view = (storage) => createListView({ now: () => NOW, storage, conditions });
 const row = (closeAt, title = closeAt) => ({ mode: "bid", title, closeAt });
 
 test("마감 D-day는 KST 날짜로 세고, 지난 마감과 마감 정보 없는 행을 구분한다", () => {
@@ -43,7 +44,24 @@ test("보기 옵션은 저장되고 잘못된 값은 무시한다", () => {
   const store = new Map();
   const storage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
   view(storage).set({ sort: "close", closing: "nope" });
-  assert.deepEqual(view(storage).get(), { sort: "close", closing: "all" });
+  assert.deepEqual(view(storage).get(), { sort: "close", closing: "all", amount: "all", contract: "all", joint: "all", award: "all" });
   store.set("gong-go:list-view", "{broken");
-  assert.deepEqual(view(storage).get(), { sort: "published", closing: "all" });
+  assert.equal(view(storage).get().sort, "published");
+});
+
+test("참가 조건 필터는 본공고를 볼 때만 걸고, 조건 정보가 없는 행은 뺀다", () => {
+  const list = view();
+  const bid = (title, c) => ({ mode: "bid", title, closeAt: "2026-12-10", conditions: c });
+  const rows = [
+    bid("협상 3억 제한", { presmptPrce: "300000000", cntrctCnclsMthdNm: "제한경쟁", sucsfbidMthdNm: "협상에의한계약-협상에 의한 낙찰자 결정", cmmnSpldmdMethdNm: "(전자)공동이행" }),
+    bid("적격 30억 일반", { presmptPrce: "3000000000", cntrctCnclsMthdNm: "일반경쟁", sucsfbidMthdNm: "적격심사-추정가격이 고시금액 이상", cmmnSpldmdMethdNm: "(없음)공동수급불허" }),
+    { mode: "bid", title: "옛 수집", closeAt: "2026-12-10" },
+  ];
+  list.set({ amount: "1to5" });
+  assert.deepEqual(list.apply(rows, { withConditions: true }).map((row) => row.title), ["협상 3억 제한"]);
+  assert.equal(list.apply(rows).length, 3, "사전공고처럼 조건을 걸지 않는 보기에서는 그대로");
+  list.set({ amount: "all", award: "qualification" });
+  assert.deepEqual(list.apply(rows, { withConditions: true }).map((row) => row.title), ["적격 30억 일반"]);
+  list.set({ award: "all", joint: "allowed", contract: "제한경쟁" });
+  assert.deepEqual(list.apply(rows, { withConditions: true }).map((row) => row.title), ["협상 3억 제한"]);
 });

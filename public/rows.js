@@ -71,7 +71,9 @@
     bid: { number: ["bidNtceNo"], institution: ["rlDminsttNm", "dminsttNm"], code: ["dminsttCd"], type: ["ntceKindNm"], title: ["prdctClsfcNoNm", "bidNtceNm"], published: ["rgstDt", "bidNtceDt"], close: ["opninRgstClseDt", "bidClseDt"], detail: ["bidNtceDtlUrl", "bidNtceUrl"] },
     plan: { number: ["orderPlanUntyNo"], institution: ["orderInsttNm", "totlmngInsttNm"], code: ["orderInsttCd"], type: ["bsnsDivNm"], title: ["bizNm", "prdctClsfcNoNm"], published: ["nticeDt"], close: [] },
   };
-  const BID_SCHEDULE = ["bidNtceDt", "bidQlfctRgstDt", "cmmnSpldmdAgrmntClseDt", "bidBeginDt", "bidClseDt", "opengDt"];
+  const BID_SCHEDULE = ["bidNtceDt", "dcmtgOprtnDt", "bidQlfctRgstDt", "cmmnSpldmdAgrmntClseDt", "bidBeginDt", "bidClseDt", "opengDt"];
+  // 본공고 참가 조건(collector/service-columns.js). 2026-12 도입 전에 수집한 파일에는 없어 값이 있을 때만 싣는다.
+  const BID_CONDITIONS = ["presmptPrce", "asignBdgtAmt", "cntrctCnclsMthdNm", "sucsfbidMthdNm", "bidMethdNm", "cmmnSpldmdMethdNm", "cmmnSpldmdCorpRgnLmtYn", "indstrytyLmtYn", "dcmtgOprtnPlce"];
   // 첨부 URL·이름 컬럼은 번호가 붙은 계열이다. 발주계획에는 아예 없다(상세 링크만 준다).
   const FILE_SERIES = { pre: { url: "specDocFileUrl", name: "specDocFileNm", count: 5 }, bid: { url: "ntceSpecDocUrl", name: "ntceSpecFileNm", count: 10 } };
   // 본공고의 제안요청정보 첨부. 공고 목록 API에는 없고 수집기가 e발주 첨부파일정보에서 받아 붙인
@@ -99,7 +101,11 @@
         if (url !== undefined) columns.files.push({ url, name: at.get(`${RFP_SERIES.name}${i}`), kind: at.get(`${RFP_SERIES.kind}${i}`), slot: i - 1, rfp: true });
       }
     }
-    if (mode === "bid") for (const name of BID_SCHEDULE) columns.schedule[name] = at.get(name);
+    if (mode === "bid") {
+      for (const name of BID_SCHEDULE) columns.schedule[name] = at.get(name);
+      columns.conditions = {};
+      for (const name of BID_CONDITIONS) if (at.has(name)) columns.conditions[name] = at.get(name);
+    }
     if (mode === "plan") for (const name of PLAN_EXTRA) columns.extra[name] = at.get(name);
     return columns;
   }
@@ -217,6 +223,9 @@
         }
         // 예전에 수집한 CSV도 공고·마감 시각은 갖고 있어 최소 일정은 바로 표시된다.
         if (Object.keys(schedule).length) row.bidSchedule = schedule;
+        const conditions = {};
+        for (const name in columns.conditions) { const value = cells[columns.conditions[name]]; if (value) conditions[name] = value; }
+        if (Object.keys(conditions).length) row.conditions = conditions;
       }
       row.files = filesOf(cells, columns);
       return row;

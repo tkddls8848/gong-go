@@ -75,7 +75,7 @@ const trackedUi = GongTrackedUi.createTrackedUi({
   agenda: GongAgenda.createAgenda({ html }), download: (blob, name) => downloadBlob(blob, name),
   closeModal: () => closeModal(), closeRail: () => { if (railNarrow()) setRail(true, false); }
 });
-const { modalSubtitle, detailLink, attachmentWarnings, planLinks, fileBadge,
+const { modalSubtitle, detailLink, attachmentWarnings, planLinks, fileBadge, conditionBadges,
   renderBidSchedule, normalizeFiles, wireEcrEntrypoints } =
   GongNoticeView.createNoticeView({ html, numberOf, format, document, openModal: (...args) => openModal(...args) });
 const { loadIndex } = GongIndex.createIndex({ model, $, getJson, renderDataStatus, defaultRange });
@@ -217,6 +217,7 @@ function setMode(key) {
   $("#app-subtitle").textContent = MODE_SUBTITLES[key];
   $("#close-col").textContent = key === "plan" ? "\uBC1C\uC8FC\uC608\uC815" : "\uB9C8\uAC10\uC77C";
   $("#list-tools").hidden = key === "plan";
+  $("#condition-tools").hidden = key !== "bid";
 }
 function applyMode(key) { setMode(key); closeModal(); page = 1; applyFilters(); }
 $("#previous").onclick = () => { if (page > 1) { page -= 1; renderRows(model.filtered); } }; $("#next").onclick = () => { if (page * pageSize < model.filtered.length) { page += 1; renderRows(model.filtered); } }; $("#download-btn").onclick = downloadCsv; $("#download-ecr-btn").onclick = downloadEcr; $("#download-ecr-devices-btn").onclick = downloadEquipment;
@@ -325,7 +326,7 @@ function applyNlFilter(state) {
 // \uBCF4\uAE30 \uC635\uC158(\uC815\uB82C\u00B7\uB9C8\uAC10 \uD544\uD130)\uC740 \uBC1B\uC740 \uACB0\uACFC(model.filtered)\uB97C \uBC14\uAFB8\uC9C0 \uC54A\uACE0 \uD654\uBA74\uC6A9 \uBAA9\uB85D(model.shown)\uB9CC \uB9CC\uB4E0\uB2E4.
 // \uBC1C\uC8FC\uACC4\uD68D\uC5D0\uB294 \uB9C8\uAC10\uC77C\uC774 \uC5C6\uC5B4 \uC635\uC158\uC744 \uC801\uC6A9\uD558\uC9C0 \uC54A\uB294\uB2E4. CSV \uB0B4\uBCF4\uB0B4\uAE30\uB294 \uD654\uBA74\uC5D0 \uBCF4\uC774\uB294 \uBAA9\uB85D\uC744 \uB530\uB978\uB2E4.
 function renderRows(source) {
-  const rows = model.viewMode === "plan" ? source : listView.apply(source);
+  const rows = model.viewMode === "plan" ? source : listView.apply(source, { withConditions: model.viewMode === "bid" });
   model.shown = rows;
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   page = Math.min(page, pages);
@@ -337,7 +338,7 @@ function renderRows(source) {
   $("#download-btn").disabled = !rows.length;
   $("#results").innerHTML = visible.length ? visible.map((row, i) => {
     const files = normalizeFiles(row.files);
-    return `<tr><td>${html(numberOf(row))}</td><td>${html(row.businessType)}</td><td>${html(row.institution)}</td><td class="title">${trackedUi.rowButton(row, i)}<button class="title-link" data-index="${i}" type="button">${html(row.title || "(\uC0AC\uC5C5\uBA85 \uC5C6\uC74C)")}</button>${row.live ? '<span class="live-badge">\uCD5C\uC2E0 \uD655\uC778</span>' : ""}${fileBadge(row, files)}</td><td>${dateFormat(row.publishedAt)}${isToday(row.publishedAt) ? '<span class="today-badge">\uC624\uB298</span>' : ""}</td><td>${row.mode === "plan" ? html(row.orderMonth || "-") : `${dateFormat(row.closeAt)}${ddayBadge(row)}`}</td></tr>`;
+    return `<tr><td>${html(numberOf(row))}</td><td>${html(row.businessType)}</td><td>${html(row.institution)}</td><td class="title">${trackedUi.rowButton(row, i)}<button class="title-link" data-index="${i}" type="button">${html(row.title || "(\uC0AC\uC5C5\uBA85 \uC5C6\uC74C)")}</button>${row.live ? '<span class="live-badge">\uCD5C\uC2E0 \uD655\uC778</span>' : ""}${fileBadge(row, files)}${conditionBadges(row)}</td><td>${dateFormat(row.publishedAt)}${isToday(row.publishedAt) ? '<span class="today-badge">\uC624\uB298</span>' : ""}</td><td>${row.mode === "plan" ? html(row.orderMonth || "-") : `${dateFormat(row.closeAt)}${ddayBadge(row)}`}</td></tr>`;
   }).join("") : $("#empty-row").innerHTML;
   document.querySelectorAll(".title-link").forEach((button) => button.onclick = () => openModal(visible[Number(button.dataset.index)]));
   wireEcrEntrypoints(visible);
@@ -351,9 +352,10 @@ function ddayBadge(row) {
   const level = info.closed ? "closed" : info.days <= listView.SOON_DAYS ? "soon" : "open";
   return `<span class="dday-badge ${level}">${html(info.label)}</span>`;
 }
-function applyListOptions() { listView.set({ sort: $("#sort-order").value, closing: $("#close-filter").value }); page = 1; renderRows(model.filtered); }
-$("#sort-order").value = listView.get().sort; $("#close-filter").value = listView.get().closing;
-$("#sort-order").onchange = applyListOptions; $("#close-filter").onchange = applyListOptions;
+// 보기 옵션 컨트롤과 list-view 옵션 이름의 대응. 참가 조건 넷은 본공고에서만 보인다(setMode).
+const LIST_CONTROLS = { sort: "#sort-order", closing: "#close-filter", amount: "#amount-filter", contract: "#contract-filter", award: "#award-filter", joint: "#joint-filter" };
+function applyListOptions() { listView.set(Object.fromEntries(Object.entries(LIST_CONTROLS).map(([key, id]) => [key, $(id).value]))); page = 1; renderRows(model.filtered); }
+for (const [key, id] of Object.entries(LIST_CONTROLS)) { $(id).value = listView.get()[key]; $(id).onchange = applyListOptions; }
 // 빈 결과 안내에도 갱신 버튼이 있다. 템플릿을 통째로 다시 그리므로 매번 다시 걸고, 지금
 // 갱신이 도는 중이면 레일의 버튼과 같이 잠가 둔다 — 둘을 눌러 두 번 dispatch되면 안 된다.
 function wireEmptyRefresh() { document.querySelectorAll(".empty-refresh").forEach((button) => { button.onclick = startRefresh; button.disabled = $("#refresh-btn").disabled; button.textContent = $("#refresh-btn").textContent; }); }

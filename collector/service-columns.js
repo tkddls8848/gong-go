@@ -1,7 +1,7 @@
 // collector 모듈 전용. 저장 형식을 정하는 쪽이 컬럼 계약도 함께 소유한다.
 // 서비스가 실제로 쓰는 컬럼만 남긴다. 본공고 원본은 170컬럼인데 화면·파이프라인이 쓰는 것은
-// 28개뿐이라 파일이 약 72% 작아진다. 버리는 컬럼은 낙찰방법·담당자 연락처·예산 항목·각종 코드로
-// 조회 UI, downloader, converter, analyzer 어디서도 참조하지 않는다.
+// 일부뿐이라 파일이 크게 작아진다(도입 당시 28개로 약 72%). 버리는 컬럼은 담당자 연락처·예가·
+// 각종 코드로 조회 UI, downloader, converter, analyzer 어디서도 참조하지 않는다.
 //
 // 원본 전체는 collector가 data/raw 아래 같은 구조로 미러링해 둔다(collector.js의 writeCsv).
 // 서비스 파일과 경로가 1:1로 대응하므로, 나중에 다른 컬럼이 필요해지면 재수집 없이
@@ -21,6 +21,10 @@ const SERVICE_COLUMNS = {
     // 나라장터 상세화면 링크. 발주계획의 orderPlanDtlUrl과 같은 자리다. 원본에는 값이 같은
     // bidNtceUrl도 있지만 512자짜리를 두 벌 저장할 이유가 없어 상세화면 쪽만 남긴다.
     "bidNtceDtlUrl",
+    // 참가 조건. 상세 화면과 목록 필터(금액 구간·계약방법·공동수급)가 쓴다(public/rows.js의 BID_CONDITIONS).
+    // 현장설명 일시는 관심사업 입찰 일정에도 들어간다. 2026-12 도입 전에 수집한 구간에는 없다.
+    "presmptPrce", "asignBdgtAmt", "cntrctCnclsMthdNm", "sucsfbidMthdNm", "bidMethdNm",
+    "cmmnSpldmdMethdNm", "cmmnSpldmdCorpRgnLmtYn", "indstrytyLmtYn", "dcmtgOprtnDt", "dcmtgOprtnPlce",
     ...SERIES("ntceSpecDocUrl", 10), ...SERIES("ntceSpecFileNm", 10),
     // 제안요청정보 첨부. 공고 목록 API가 아니라 수집기가 별도 오퍼레이션에서 받아 붙인 컬럼이다.
     ...EORDER_COLUMNS,

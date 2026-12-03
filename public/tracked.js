@@ -64,8 +64,8 @@
   }
   function schedule(value) {
     if (!record(value)) return {};
-    // 입찰 일정 화면(agenda.js)이 참가자격 등록·공동수급 협정·입찰 시작까지 쓴다. 예전에 저장한 항목에는 셋이 없다.
-    return Object.fromEntries(["bidQlfctRgstDt", "cmmnSpldmdAgrmntClseDt", "bidBeginDt", "bidClseDt", "opengDt", "opninRgstClseDt"].filter(key => typeof value[key] === "string").map(key => [key, value[key]]));
+    // 입찰 일정 화면(agenda.js)이 현장설명·참가자격 등록·공동수급 협정·입찰 시작까지 쓴다. 예전에 저장한 항목에는 넷이 없다.
+    return Object.fromEntries(["dcmtgOprtnDt", "bidQlfctRgstDt", "cmmnSpldmdAgrmntClseDt", "bidBeginDt", "bidClseDt", "opengDt", "opninRgstClseDt"].filter(key => typeof value[key] === "string").map(key => [key, value[key]]));
   }
   function parseTime(value) {
     if (typeof value !== "string" || !value) return NaN;

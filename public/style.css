@@ -520,3 +520,16 @@ code { padding: 1px 4px; border-radius: 4px; background: var(--bg-field); }
   .agenda-item { grid-template-columns: 56px minmax(0, 1fr); }
   .agenda-title, .agenda-inst { grid-column: 2; }
 }
+
+/* 본공고 참가 조건: 목록 필터·배지·상세 표(bid-conditions.js). */
+.condition-tools { display: contents; }
+.condition-tools[hidden] { display: none; }
+.list-tools { flex-wrap: wrap; justify-content: flex-end; }
+.cond-badge { display: inline-block; margin: 6px 5px 0 0; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; color: var(--text-2); font-size: 11px; }
+.schedule-heading { margin: 18px 0 8px; font-size: 14px; }
+.schedule-heading:first-child { margin-top: 4px; }
+.condition-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+.condition-item { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; padding: 7px 2px; border-bottom: 1px solid var(--line-weak); font-size: 13px; }
+.condition-item dt { color: var(--muted); }
+.condition-item dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .condition-item { grid-template-columns: 110px minmax(0, 1fr); } }

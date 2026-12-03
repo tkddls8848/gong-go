@@ -129,6 +129,13 @@
         <div id="list-tools" class="list-tools">
           <select id="sort-order" aria-label="정렬"><option value="published">게시일 최신순</option><option value="close">마감 임박순</option></select>
           <select id="close-filter" aria-label="마감 필터"><option value="all">마감 전체</option><option value="open">마감 전만</option><option value="soon">3일 이내 마감</option></select>
+          <!-- 본공고 참가 조건. 2026-12 전에 수집한 공고에는 조건 정보가 없어 이 필터를 걸면 빠진다(bid-conditions.js). -->
+          <span id="condition-tools" class="condition-tools" hidden>
+            <select id="amount-filter" aria-label="추정가격 구간"><option value="all">금액 전체</option><option value="lt1">1억 미만</option><option value="1to5">1억~5억</option><option value="5to20">5억~20억</option><option value="20to100">20억~100억</option><option value="ge100">100억 이상</option></select>
+            <select id="contract-filter" aria-label="계약방법"><option value="all">계약방법 전체</option><option>일반경쟁</option><option>제한경쟁</option><option>지명경쟁</option><option>수의계약</option></select>
+            <select id="award-filter" aria-label="낙찰자 결정방법"><option value="all">결정방법 전체</option><option value="negotiation">협상에 의한 계약</option><option value="qualification">적격심사</option><option value="lowest">최저가</option></select>
+            <select id="joint-filter" aria-label="공동수급"><option value="all">공동수급 전체</option><option value="allowed">공동수급 허용</option></select>
+          </span>
         </div>
       </div>
       <section id="tracked-view" hidden>
@@ -165,7 +172,7 @@
   <div id="file-modal" class="modal-backdrop" style="display: none;">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-subtitle" tabindex="-1">
       <div class="modal-header"><div class="modal-heading"><h3 id="modal-title">첨부파일</h3><p class="modal-subtitle" id="modal-subtitle"></p><button id="modal-track-btn" class="track-btn" type="button" aria-pressed="false" hidden>☆ 관심사업</button><p id="modal-track-status" class="hint" role="status" aria-live="polite"></p></div><button id="modal-close" class="modal-close" type="button" aria-label="닫기">&times;</button></div>
-      <div class="modal-tabs"><button class="modal-tab active" data-tab="files" type="button">첨부파일</button><button id="schedule-tab" class="modal-tab" data-tab="schedule" type="button">입찰 일정</button><button id="ecr-tab" class="modal-tab" data-tab="ecr" type="button">ECR 규격</button></div>
+      <div class="modal-tabs"><button class="modal-tab active" data-tab="files" type="button">첨부파일</button><button id="schedule-tab" class="modal-tab" data-tab="schedule" type="button">일정·참가조건</button><button id="ecr-tab" class="modal-tab" data-tab="ecr" type="button">ECR 규격</button></div>
       <div id="files-content"><ul id="modal-file-list" class="file-list"></ul><div class="modal-footer"><p class="hint">파일은 나라장터 서버에서 새 창으로 열립니다. 전체 다운로드를 사용하려면 팝업을 허용하세요.</p><button id="download-all-btn" class="primary-btn" type="button">전체 다운로드</button></div></div>
       <div id="schedule-content" hidden></div>
       <section id="ai-access-panel" hidden>
@@ -205,6 +212,7 @@
   </td></tr></template>
   <!-- rows.js는 app.js와 search-worker.js가 함께 쓰는 CSV 파서·행 모델이라 먼저 읽는다. -->
   <script src="rows.js"></script>
+  <script src="bid-conditions.js"></script>
   <script src="equipment.js"></script>
   <script src="csv.js"></script>
   <script src="http.js"></script>
